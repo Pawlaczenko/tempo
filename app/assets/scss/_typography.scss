@@ -1,6 +1,6 @@
 :root {
 	--font-family-primary: 'Montserrat', sans-serif;
-	--font-family-secondary: 'Roboto Mono', monospace;
+	--font-family-secondary: 'Space Mono', monospace;
 
 	--font-size-base: 1.6rem;
 	--line-height-base: 1.6;
@@ -226,4 +226,9 @@ h6,
 
 .text-center {
 	text-align: center;
+}
+
+.divider {
+	color: var(--color-grey-dark);
+	font-weight: 400 !important;
 }

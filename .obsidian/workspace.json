@@ -4,11 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "a2eacff18d548d83",
+        "id": "f13700f11b46ab0e",
         "type": "tabs",
         "children": [
           {
-            "id": "37bc42e75e651439",
+            "id": "48b04bc83705a8de",
             "type": "leaf",
             "state": {
               "type": "empty",
@@ -181,6 +181,6 @@
       "bases:Stwórz nową bazę danych": false
     }
   },
-  "active": "37bc42e75e651439",
+  "active": "48b04bc83705a8de",
   "lastOpenFiles": []
 }

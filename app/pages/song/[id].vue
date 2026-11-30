@@ -5,9 +5,18 @@
       {{ errorMessage }}
     </p>
     <div v-else-if="song" class="song-page__content">
-      <p class="song-page__title text-md font-bold">
-        {{ song.track }} by {{ song.artist }}
-      </p>
+      <hgroup>
+        <p class="song-page__title text-md font-bold">
+          {{ song.track }} <br>
+          <span class="song-page__author">by {{ song.artist }}</span>
+        </p>
+        <GameTimer :ms="elapsedMs" />
+        <div v-if="elapsedMs > 0" class="song-page__results text-md font-bold">
+          {{WPM}} WPM <span class="divider">|</span>
+          {{ accuracy ?? 0 }}% accuracy
+        </div>
+      </hgroup>
+      <ProgressBar :progress="progress" />
       <SongLyrics
         ref="lyricsRef"
         :lines="lines"
@@ -39,7 +48,7 @@
         : 'Could not load this song. Try again.',
     )
 
-    const { lines, cursor, statuses, isFinished, onKeydown, reset } = useTypingGame(() => song.value?.lyrics ?? '')
+    const { WPM, accuracy, lines, cursor, statuses, isFinished, progress, onKeydown, reset, elapsedMs } = useTypingGame(() => song.value?.lyrics ?? '')
     const lyricsRef = ref<{ focus: () => void }>();
 
 </script>
@@ -58,6 +67,22 @@
 
   &__title {
     flex: none;
+    line-height: 1;
+  }
+
+  &__author {
+    font-size: 1.2rem;
+    color: var(--color-grey-dark);
+  }
+
+  &__results {
+    justify-self: flex-end;
+  }
+
+  hgroup {
+    display: grid;
+    align-items: end;
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 </style>

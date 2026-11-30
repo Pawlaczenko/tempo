@@ -87,7 +87,7 @@
     outline: none;
     &:focus-visible { box-shadow: 0 0 0 3px var(--color-primary, #4c9ffe); }
 
-    &--blurred .song-lyrics__line { filter: blur(2px); }
+    &--blurred .song-lyrics__line {  }
 
     .letter {
       position: relative;
@@ -96,7 +96,7 @@
         position: absolute;
         bottom: 0;
         left: 0;
-        height: 1px;
+        height: 3px;
         width: 100%;
         background-color: black;
         opacity: 0;

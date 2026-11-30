@@ -1,61 +1,72 @@
-import type { Letter, Status } from '#shared/types'
+import type { Status } from '#shared/types'
 
-export const useTypingGame = function(lyrics: MaybeRefOrGetter<string>) {
-  const lines = computed<Letter[][][]>(() => {
-    let i = 0
-    return toValue(lyrics).split('\n').map(line => [
-      ...line.trim().split(' ').map((word, wordIndex, words) => {
-        const suffix = wordIndex < words.length - 1 ? ' ' : ''
-        return [...(word + suffix)].map(char => ({ char, index: i++ }));
-      }
-      ),
-      [{ char: '\n', index: i++ }],
-    ])
-  })
+const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
-  const chars = computed(() => lines.value.flat(2).map(l => l.char))
-  const cursor = ref(0);
-  const statuses = ref<Status[]>([]);
+export function useTypingGame(lyrics: MaybeRefOrGetter<string>) {
+  const { lines, chars } = useTypingText(lyrics)
+  const stopwatch = useStopwatch()
 
-  const startedAt = ref<number | null>(null)
-  const isFinished = computed(() => chars.value.length > 0 && cursor.value >= chars.value.length)
+  const cursor = ref(0)
+  const statuses = ref<Status[]>([])
+  const sampledCharacters = ref(0)
+  const sampledMistakes = ref(0)
+  const isFinished = computed(() => chars.value.length > 0 && cursor.value >= chars.value.length);
+  const WPM = computed(() => {
+    const minutes = stopwatch.elapsedSeconds.value / 60;
 
-  const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '');
+    return minutes === 0
+      ? 0
+      : Math.max(0,Math.floor((sampledCharacters.value / 5 - sampledMistakes.value) / minutes));
+  });
 
-  function onKeydown(e:KeyboardEvent) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const accuracy = computed(() => {
+    return sampledCharacters.value === 0 ? 0 : Math.floor(((sampledCharacters.value - sampledMistakes.value) / sampledCharacters.value) * 100);
+  });
 
-    const isTypable = e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace';
-    if (!isTypable) return
-
-    e.preventDefault();
-    if (isFinished.value) return;
-
-    //handle backspace
-    if (e.key === 'Backspace') {
-      if (cursor.value > 0) {
-        cursor.value--;
-        statuses.value[cursor.value] = 'idle';
-      }
-      return
-    }
-
-    const typed = e.key === 'Enter' ? '\n' : e.key;
-    const expected = chars.value[cursor.value]!;
-    statuses.value[cursor.value] = norm(typed) === norm(expected) ? 'correct' : 'wrong';
-    cursor.value++;
-  }
-
-  watch(chars, (c) => {
-    statuses.value = Array(c.length).fill('idle');
-    cursor.value = 0;
-  }, { immediate: true })
+  const progress = computed(() =>
+    chars.value.length === 0 ? 0 : (cursor.value / chars.value.length) * 100,
+  );
 
   function reset() {
     cursor.value = 0;
-    startedAt.value = null;
     statuses.value = Array(chars.value.length).fill('idle');
+    sampledCharacters.value = 0;
+    sampledMistakes.value = 0;
+    stopwatch.reset();
   }
 
-  return { lines, cursor, statuses, isFinished, onKeydown, reset }
+  function sampleProgress() {
+    sampledCharacters.value = statuses.value.filter(status => status !== 'idle').length;
+    sampledMistakes.value = statuses.value.filter(status => status === 'wrong').length;
+  }
+
+  watch(stopwatch.elapsedSeconds, sampleProgress);
+  watch(chars, reset, { immediate: true });
+
+  function onKeydown(e: KeyboardEvent) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!(e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace')) return;
+    e.preventDefault();
+    if (isFinished.value) return;
+
+    if (e.key === 'Backspace') {
+      if (cursor.value > 0) statuses.value[--cursor.value] = 'idle';
+      return;
+    }
+
+    stopwatch.start();
+    const typed = e.key === 'Enter' ? '\n' : e.key;
+    statuses.value[cursor.value] = norm(typed) === norm(chars.value[cursor.value]!) ? 'correct' : 'wrong';
+    cursor.value++;
+
+    if (isFinished.value) {
+      stopwatch.stop();
+      sampleProgress();
+    }
+  }
+
+  return {
+    WPM, accuracy, lines, cursor, statuses, isFinished, progress, onKeydown, reset,
+    elapsedMs: stopwatch.elapsedMs,
+  }
 }
