@@ -15,6 +15,7 @@
 
 <style lang="scss" scoped>
   .progressBar {
+    flex-shrink: 0;
     width: 100%;
     height: .8rem;
     border-radius: .4rem;

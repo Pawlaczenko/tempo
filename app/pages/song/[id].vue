@@ -17,12 +17,25 @@
         </div>
       </hgroup>
       <ProgressBar :progress="progress" />
-      <SongLyrics
-        ref="lyricsRef"
-        :lines="lines"
-        :cursor="cursor"
-        :statuses="statuses"
-        @key="onKeydown" />
+      <main class="song-page__game" :class="{'finished': isFinished}">
+        <SongLyrics
+          ref="lyricsRef"
+          :lines="lines"
+          :cursor="cursor"
+          :statuses="statuses"
+          :is-finished="isFinished"
+          @key="onKeydown" />
+        <Transition name="finish-screen">
+          <FinishScreen
+            v-if="isFinished" 
+            :accuracy="accuracy"
+            :wpm="WPM"
+            :seconds="elapsedMs"
+            :statuses="statuses"
+            @retry="reset"
+          />
+        </Transition>
+      </main>
     </div>
     <p v-else class="text-md">Song not found.</p>
   </div>
@@ -39,8 +52,6 @@
         () => $fetch<SongLyrics>(`/api/songs/${songId.value}`),
         { watch: [songId], default: () => null, lazy: true },
     )
-
-    console.log(song.value)
 
     const errorMessage = computed(() =>
     error.value?.status === 404
@@ -83,6 +94,33 @@
     display: grid;
     align-items: end;
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  &__game {
+    margin-top: 1.6rem;
+    min-height: 0;
+    display: grid;
+
+    &.finished {
+      grid-template-columns: 1fr 33.2rem;
+      gap: 1.6rem;
+    }
+
+  }
+}
+
+.finish-screen-enter-active {
+  transition: opacity 240ms ease-out, transform 240ms ease-out;
+}
+
+.finish-screen-enter-from {
+  opacity: 0;
+  transform: translateX(1rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .finish-screen-enter-active {
+    transition: none;
   }
 }
 </style>

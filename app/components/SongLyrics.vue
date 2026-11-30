@@ -1,8 +1,8 @@
 <template>
   <div 
     ref="root" 
-    class="song-lyrics"
-    :class="{'song-lyrics--blurred': !focused}"
+    class="song-lyrics custom_scroll"
+    :class="{'song-lyrics--blurred': !focused, 'song-lyrics--finished': isFinished}"
     tabindex="0"
     role="textbox"
     aria-label="Type song lyrics here"
@@ -42,7 +42,8 @@
   interface SongLyricsProps {
     lines: Letter[][][],
     cursor: number,
-    statuses: Status[]
+    statuses: Status[],
+    isFinished: boolean
   }
   const props = defineProps<SongLyricsProps>();
 
@@ -69,19 +70,21 @@
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
+    
+    &:not(.song-lyrics--finished) {
+      scrollbar-width: none;
+      
+      &::-webkit-scrollbar {
+        display: none;
+      }
     }
 
     font-family: var(--font-family-secondary);
-    font-size: 3.2rem;
+    font-size: 2.8rem;
 
     background: rgba(255, 255, 255, 0.72);
     padding: 1.4rem;
     border-radius: 1.4rem;
-    margin-top: 1.6rem;
 
     position: relative;
     outline: none;
