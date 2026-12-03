@@ -108,7 +108,7 @@ import type { Status } from '~~/shared/types';
     &__buttons {
       margin-top: 2.4rem;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       gap: .8rem;
       & > * {
         width: 100%;

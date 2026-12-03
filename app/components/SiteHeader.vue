@@ -17,6 +17,7 @@
         </ul>
       </div>
       <SongSearchbar />
+      <PageSettings />
     </nav>
   </header>
 </template>
