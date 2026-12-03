@@ -7,6 +7,8 @@
 
     --base-color-secondary: 218, 12%;
     --color-secondary: hsla(var(--base-color-secondary), 47%, 100%);
+    --color-secondary-dark: hsla(var(--base-color-secondary), 35%, 100%);
+    --color-secondary-darker: hsla(var(--base-color-secondary), 25%, 100%);
 
     --base-color-grey: 180, 1%;
     --color-grey-light: hsla(var(--base-color-grey), 75%, 100%);

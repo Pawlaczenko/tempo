@@ -33,11 +33,11 @@
       <div>Mistakes: <span class="wrong">{{ mistakes }}</span></div>
     </div>
     <div class="finish__buttons">
-      <SiteButton @click="emits('retry')" :variant="'primary'" :size="'s'">
+      <SiteButton :variant="'primary'" :size="'s'" @click="emits('retry')">
         Try again
         <Icon name="lucide:rotate-ccw" aria-hidden="true" />
       </SiteButton>
-      <SiteButton @click="emits('home')" :variant="'border'" :size="'s'">
+      <SiteButton :variant="'border'" :size="'s'" to="/">
         Back to home
       </SiteButton>
     </div>

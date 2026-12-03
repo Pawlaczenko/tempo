@@ -1,109 +1,131 @@
-.btn {
+.btn-wrap {
 	--btn-bg: var(--color-primary);
 	--btn-color: var(--color-white);
+	--btn-border: none;
+	--btn-focus: var(--color-primary-400);
 	--icon-color: currentColor;
-	--icon-size: 1.5em;
+	--btn-edge-offset: 6px;
+	--btn-lift: 3px;
+
+	--btn-edge-dark: color-mix(in srgb, var(--btn-bg), black 25%);
+	--btn-edge-darker: color-mix(in srgb, var(--btn-bg), black 40%);
+	--btn-edge: linear-gradient(to right,
+			var(--btn-edge-darker),
+			var(--btn-edge-dark) 30%,
+			var(--btn-edge-dark) 70%,
+			var(--btn-edge-darker));
+	--btn-edge-offset: 6px;
+	--btn-edge-height: 28px;
+
 	--btn-padding: 1.2rem 2.4rem;
 	--btn-radius: 9999px;
 	--btn-font-size: var(--font-size-base);
+	--icon-size: 1.5em;
 	--gap: 0.8rem;
+
 
 	&--s {
 		--btn-padding: 1rem 1.6rem;
-		--icon-size: 1.3em;
+		--btn-radius: 9999px;
 		--btn-font-size: 1.4rem;
-		--btn-radius: 1.4rem;
+		--icon-size: 1.3em;
+		--btn-edge-offset: 4px;
+		--btn-lift: 2px;
 	}
 
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: var(--gap);
-	padding: var(--btn-padding);
-	border-radius: var(--btn-radius);
-	border: none;
-	
-	font-size: var(--btn-font-size);
-	font-family: var(--font-family-primary);
-	font-weight: 600;
-	cursor: pointer;
-	
-	background: var(--btn-bg);
-	color: var(--btn-color);
-	transition: all 0.2s ease-in-out;
-
-	&:hover {
-		--btn-bg: var(--color-white);
-		--btn-color: var(--color-primary);
-		--icon-color: var(--color-primary);
-	}
-
-	&:focus-visible {
-		outline: 2px solid var(--color-primary-400);
-		outline-offset: 2px;
-	}
-
-	&:active {
-		transform: translateY(1px);
-		filter: brightness(0.95);
-	}
-
-	&:disabled {
-		--btn-bg: var(--color-primary-200);
-		cursor: not-allowed;
-		opacity: 0.7;
-		transform: none;
-		filter: none;
-	}
-
-	.iconify {
-		font-size: var(--icon-size);
-		color: var(--icon-color);
-		transition: color 0.2s ease-in-out;
+	&--l {
+		--btn-padding: 1.6rem 3.2rem;
+		--btn-font-size: 1.8rem;
+		--icon-size: 1.7em;
+		--btn-edge-offset: 8px;
+		--btn-lift: 4px;
 	}
 
 	&--secondary {
 		--btn-bg: var(--color-secondary);
-		--btn-color: var(--color-white);
-
-		&:hover {
-			--btn-bg: var(--color-white);
-			--icon-color: var(--color-secondary);
-			--btn-color: var(--color-secondary);
-		}
-
-		&:focus-visible {
-			outline-color: var(--color-secondary-400);
-		}
+		--btn-focus: var(--color-secondary-400);
+		--btn-edge-dark: var(--color-secondary-dark);
+		--btn-edge-darker: var(--color-secondary-darker);
 	}
 
 	&--border {
-		--btn-bg: transparent;
+		--btn-bg: var(--color-white);
 		--btn-color: var(--color-primary);
-		border: 2px solid var(--color-primary);
-
-		&:hover {
-			--btn-bg: var(--color-primary);
-			--icon-color: var(--color-white);
-			--btn-color: var(--color-white);
-		}
-
-		&:focus-visible {
-			outline-color: var(--color-secondary-400);
-		}
+		--btn-border: 2px solid var(--color-primary);
+		--btn-focus: var(--color-secondary-400);
+		--btn-edge-dark: color-mix(in srgb, var(--color-primary), black 25%);
+		--btn-edge-darker: color-mix(in srgb, var(--color-primary), black 40%);
 	}
 
 	&--transparent {
 		--btn-bg: transparent;
 		--btn-color: var(--color-primary);
 		--icon-color: var(--color-primary);
+		--btn-edge: none;
+	}
 
-		&:hover {
-			--btn-bg: var(--color-primary-100);
-		}
+	position: relative;
+	border-radius: var(--btn-radius);
+	background: var(--btn-edge);
 
-		&:focus-visible {
-			outline-color: var(--color-primary-400);
+	isolation: isolate;
+
+	&::after {
+		content: '';
+		position: absolute;
+		inset: var(--btn-edge-offset) 0 calc(var(--btn-edge-offset) * -1) 0;
+		border-radius: var(--btn-radius);
+		background: var(--btn-edge);
+		z-index: -1;
+	}
+
+	&:not(.btn-wrap--disabled):hover .btn {
+		transform: translateY(calc(var(--btn-lift) * -1));
+	}
+
+	&:not(.btn-wrap--disabled):active .btn {
+		transform: translateY(var(--btn-edge-offset));
+		box-shadow: inset 0 24px 24px -6px rgba(0, 0, 0, 0.4);
+	}
+
+	&--disabled {
+		opacity: 0.6;
+
+		.btn {
+			cursor: not-allowed;
 		}
+	}
+}
+
+.btn {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--gap);
+	padding: var(--btn-padding);
+	border: var(--btn-border);
+	border-radius: var(--btn-radius);
+	position: relative;
+
+	font-family: var(--font-family-primary);
+	font-size: var(--btn-font-size);
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+
+	background: var(--btn-bg);
+	color: var(--btn-color);
+	transition: transform 0.05s ease-in, box-shadow 0.1s ease-in;
+
+	&:focus-visible {
+		outline: 2px solid var(--btn-focus);
+		outline-offset: 2px;
+	}
+
+	.iconify {
+		font-size: var(--icon-size);
+		color: var(--icon-color);
+		transition: color 0.1s ease-in;
 	}
 }

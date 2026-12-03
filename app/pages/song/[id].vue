@@ -25,7 +25,7 @@
           :statuses="statuses"
           :is-finished="isFinished"
           @key="onKeydown" />
-        <Transition name="finish-screen">
+        <Transition name="finish-screen" :duration="{ enter: 240, leave: 0 }">
           <FinishScreen
             v-if="isFinished" 
             :accuracy="accuracy"

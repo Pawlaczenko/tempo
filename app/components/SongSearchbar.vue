@@ -7,7 +7,9 @@
                 name="search" 
                 :class="{'default-placeholder' : !props.enableWordRotation}"
                 placeholder="Search..." >
-            <Icon name="lucide:search" class="song_searchbar__icon" aria-hidden="true" />
+            <button type="submit" class="song_searchbar__button">
+                <Icon name="lucide:search" class="song_searchbar__icon" aria-hidden="true" />
+            </button>
             <span v-if="props.enableWordRotation" class="song_searchbar__placeholder">
                 Search for 
                 <span class="word-stack">
@@ -63,21 +65,34 @@
             width: 100%;
             position: relative;
 
-            .song_searchbar__icon {
+            .song_searchbar__button {
                 position: absolute;
-                top: 50%;
-                left: 1.4rem;
-                z-index: 1;
-                width: 2rem;
-                height: 2rem;
-                transform: translateY(-50%);
-                color: var(--color-grey-light);
+                width: 5.6rem;
+                height: 100%;
+                background: var(--color-primary);
+                border: none;
+                right: 0;
+                top: 0;
+                border-radius: 0 2.4rem 2.4rem 0;
+
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+
+                &:hover {
+                    background: var(--color-primary-dark);
+                }
+            }
+
+            .song_searchbar__icon {
+                color: var(--color-white);
                 pointer-events: none;
             }
 
             input {
                 width: 100%;
-                padding: 1.2rem 2.8rem 1.2rem 4.4rem;
+                padding: 1.2rem 2.8rem 1.2rem 2.8rem;
                 font-size: 1.7rem;
                 border: 2px solid var(--color-grey-light);
                 border-radius: 2.4rem;
@@ -100,12 +115,16 @@
                         opacity: 0;
                     }
                 }
+
+                &:not(:placeholder-shown) ~ .song_searchbar__placeholder {
+                    opacity: 0;
+                }
             }
 
             .song_searchbar__placeholder {
                 position: absolute;
                 top: 50%;
-                left: 4.6rem;
+                left: 2.8rem;
                 transform: translateY(-50%);
                 font-size: 1.7rem;
                 color: var(--color-grey-dark);
@@ -117,7 +136,7 @@
                     min-width: 6ch;
                 }
 
-                .word-stack > span {
+                .word-stack > span {                    
                     grid-area: 1 / 1;
                     white-space: nowrap;
                 }
