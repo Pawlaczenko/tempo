@@ -5,13 +5,13 @@
         </SiteButton>
         <Transition name="pop">
             <ContextWindow v-if="isOpen">
-                <div class="page_settings__item">
+                <!-- <div class="page_settings__item">
                     <div class="page_settings__item_label">
                         <Icon :name="soundEnabled ? 'lucide:volume-2' : 'lucide:volume-off'" aria-hidden="true" /> 
                         <div class="label">Sound</div>
                     </div>
                     <SiteToggle v-model="soundEnabled" />
-                </div>
+                </div> -->
                 <div class="page_settings__item page_settings__item--column">
                     <div class="page_settings__item_label">
                         <Icon name="lucide:case-sensitive" aria-hidden="true" /> 
@@ -25,13 +25,10 @@
 </template> 
 <script lang="ts" setup>
 import ContextWindow from './ui/ContextWindow.vue';
-import SiteToggle from './ui/SiteToggle.vue';
 import SiteSegmented from './ui/SiteSegmented.vue';
+import type { Size } from '~~/shared/types.ts';
 
 const isOpen = ref(false);
-const soundEnabled = ref(true);
-
-type Size = 's' | 'm' | 'l'
 
 const size = ref<Size>('m')
 
@@ -48,6 +45,11 @@ function toggleOpen() {
 function close() {
     isOpen.value = false;
 }
+
+watch(size, (newSize) => {
+    const pageSettingsStore = useMyUsePageSettingsStoreStore();
+    pageSettingsStore.setLyricsFontSize(newSize);
+});
 
 </script>
 <style lang="scss" scoped>

@@ -24,3 +24,4 @@ export interface SongLyrics extends SongSummary {
 // shared/types
 export type Status = 'idle' | 'correct' | 'wrong'
 export interface Letter { char: string; index: number }
+export type Size = 's' | 'm' | 'l'

@@ -2,7 +2,7 @@
   <div 
     ref="root" 
     class="song-lyrics custom_scroll"
-    :class="{'song-lyrics--blurred': !focused, 'song-lyrics--finished': isFinished}"
+    :class="[fontSizeClass, {'song-lyrics--blurred': !focused, 'song-lyrics--finished': isFinished}]"
     tabindex="0"
     role="textbox"
     aria-label="Type song lyrics here"
@@ -39,6 +39,7 @@
 <script lang="ts" setup>
   import type { Letter, Status } from '#shared/types'
 
+  const pageSettingsStore = useMyUsePageSettingsStoreStore();
   interface SongLyricsProps {
     lines: Letter[][][],
     cursor: number,
@@ -51,6 +52,7 @@
 
   const root = ref<HTMLElement>();
   const focused = ref(false);
+  const fontSizeClass = computed(() => 'font-' + pageSettingsStore.lyricsFontSize);
 
   defineExpose({focus: () => root.value?.focus({preventScroll: true})});
 
@@ -79,8 +81,11 @@
       }
     }
 
+    &.font-s { font-size: 1.8rem; }
+    &.font-m { font-size: 2.2rem; }
+    &.font-l { font-size: 2.8rem; }
+
     font-family: var(--font-family-secondary);
-    font-size: 2.8rem;
 
     background: rgba(255, 255, 255, 0.72);
     padding: 1.4rem;
