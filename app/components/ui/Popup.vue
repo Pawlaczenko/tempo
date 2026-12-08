@@ -1,6 +1,6 @@
 <template>
   <Teleport to="body">
-    <Transition name="popup" @after-leave="emit('close')">
+    <Transition name="popup" appear @after-leave="emit('close')">
       <div v-if="isOpen" class="popup-layer">
         <div class="popup-backdrop" aria-hidden="true" @click="requestClose" />
         <section
@@ -111,7 +111,7 @@ onBeforeUnmount(() => {
   place-items: center;
   padding: 1.6rem;
   opacity: 1;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.24s ease;
 }
 
 .popup-backdrop {

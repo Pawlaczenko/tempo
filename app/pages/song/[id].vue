@@ -44,6 +44,7 @@
 <script lang="ts" setup>
     import type { SongLyrics } from '#shared/types'
 
+    const gameSetupStore = useGameSetupStore();
     const route = useRoute()
     const songId = computed(() => route.params.id as string)
 
@@ -59,7 +60,7 @@
         : 'Could not load this song. Try again.',
     )
 
-    const { WPM, accuracy, lines, cursor, statuses, isFinished, progress, onKeydown, reset, elapsedMs } = useTypingGame(() => song.value?.lyrics ?? '')
+    const { WPM, accuracy, lines, cursor, statuses, isFinished, progress, onKeydown, reset, elapsedMs } = useTypingGame(() => song.value?.lyrics ?? '', gameSetupStore.lyricsLength)
     const lyricsRef = ref<{ focus: () => void }>();
 
 </script>

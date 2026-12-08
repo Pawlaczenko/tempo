@@ -28,7 +28,7 @@
                         </p>
                         <GameModeSelect v-model="selectedMode" />
                     </div>
-                    <SiteButton :size="'s'">
+                    <SiteButton :size="'s'" :to="`/song/${song?.id}`">
                         Type the lyrics
                         <Icon name="lucide:play" />
                     </SiteButton>
@@ -40,13 +40,16 @@
 import Popup from './ui/Popup.vue';
 import type { GameMode, LyricsLength, SongSummary } from '#shared/types';
 import SiteSegmented from './ui/SiteSegmented.vue';
-const emit = defineEmits<{
-  close: []
-}>();
+
+    const emit = defineEmits<{
+    close: []
+    }>();
 
   const props = defineProps<{
     song?: SongSummary
   }>();
+
+  const gameSetupStore = useGameSetupStore();
   
   const gameLengthOptions: { value: LyricsLength; label: string }[] = [
     {value: '25', label: '25%'},
@@ -61,6 +64,10 @@ const emit = defineEmits<{
   const lyricsLengthInfo = computed(() => {
     if (selectedLength.value === '100') return 'You\'ll type the full song.';
     return `You'll type the first ${selectedLength.value}% of the song.`;
+  });
+
+  watch(() => selectedLength.value, (newValue) => {
+    gameSetupStore.setLyricsLength(newValue);
   });
 </script>
 <style lang="scss" scoped>

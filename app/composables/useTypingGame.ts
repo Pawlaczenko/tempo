@@ -1,9 +1,9 @@
-import type { Status } from '#shared/types'
+import type { LyricsLength, Status } from '#shared/types'
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
-export function useTypingGame(lyrics: MaybeRefOrGetter<string>) {
-  const { lines, chars } = useTypingText(lyrics)
+export function useTypingGame(lyrics: MaybeRefOrGetter<string>, lyricsLength: LyricsLength) {
+  const { lines, chars } = useTypingText(lyrics, lyricsLength)
   const stopwatch = useStopwatch()
 
   const cursor = ref(0)
