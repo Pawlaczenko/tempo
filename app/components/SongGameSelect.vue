@@ -1,14 +1,13 @@
 <template>
     <div v-if="props.song" class="song_game_select">
-        <Transition name="pop">
-            <Popup>
+            <Popup labelledby="game-select-title" @close="emit('close')">
                 <div class="gameSelect">
                     <hgroup>
                         <figure class="gameSelect__album">
                             A
                         </figure>
                         <div>
-                            <h4>
+                            <h4 id="game-select-title">
                             {{ props.song.track }}
                             </h4>
                             <p>
@@ -35,13 +34,16 @@
                     </SiteButton>
                 </div>
             </Popup>
-        </Transition>
     </div>  
 </template>
 <script lang="ts" setup>
 import Popup from './ui/Popup.vue';
 import type { GameMode, LyricsLength, SongSummary } from '#shared/types';
 import SiteSegmented from './ui/SiteSegmented.vue';
+const emit = defineEmits<{
+  close: []
+}>();
+
   const props = defineProps<{
     song?: SongSummary
   }>();
@@ -63,12 +65,14 @@ import SiteSegmented from './ui/SiteSegmented.vue';
 </script>
 <style lang="scss" scoped>
     .gameSelect {
+        max-width: 60.9rem;
         hgroup {
             display: flex;
             align-items: center;
             justify-content: flex-start;
             gap: 1.8rem;
             margin-bottom: 1.4rem;
+            padding-right: 5.4rem;
         }
         &__album {
             --album-size: 9.2rem;

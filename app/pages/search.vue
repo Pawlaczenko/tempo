@@ -19,11 +19,11 @@
     <div v-else>
       <ul class="search-page__results">
         <li v-for="song in songs" :key="song.id">
-          <SongCard :song="song" />
+          <SongCard @click="handleSelectSong" :song="song" />
         </li>
       </ul>
   
-      <SongGameSelect :song="songs[0]" />
+      <SongGameSelect v-if="selectedSong" :song="selectedSong" @close="selectedSong = undefined" />
     </div>
   </main>
 </template>
@@ -39,7 +39,12 @@ const { data: songs, status, error } = await useAsyncData(
     ? $fetch<SongSummary[]>('/api/songs/search', { query: { q: q.value } })
     : Promise.resolve([] as SongSummary[]),
   { watch: [q], default: () => [], lazy: true },
-)
+);
+
+const selectedSong = ref<SongSummary>();
+function handleSelectSong(song:SongSummary) {
+  selectedSong.value = {...song};
+}
 
 const errorMessage = computed(() =>
   error.value?.statusCode === 429
