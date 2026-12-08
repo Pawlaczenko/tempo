@@ -8,7 +8,7 @@
 			{ 'btn-wrap--active': active },
 		]"
 	>
-		<component :is="tag" v-button-sound="'ps4-dull'" class="btn" v-bind="{ ...$attrs, ...tagAttrs }">
+		<component :is="tag" v-button-sound="{ sound: sound, volume: 0.3 }" class="btn" v-bind="{ ...$attrs, ...tagAttrs }">
 			<slot />
 		</component>
 	</div>
@@ -20,7 +20,7 @@ import { NuxtLink } from '#components'
 defineOptions({ inheritAttrs: false })
 
 type ButtonVariant = 'primary' | 'secondary' | 'transparent' | 'border'
-type ButtonSize = 's' | 'm' | 'l' | 'icon'
+type ButtonSize = 's' | 'm' | 'l' | 'icon' | 'icon-s'
 
 interface ButtonProps {
 	variant?: ButtonVariant
@@ -28,7 +28,8 @@ interface ButtonProps {
 	to?: string
 	type?: 'button' | 'submit' | 'reset'
 	disabled?: boolean,
-	active?: boolean
+	active?: boolean,
+	muted?: boolean
 }
 
 const props = withDefaults(defineProps<ButtonProps>(), {
@@ -38,6 +39,7 @@ const props = withDefaults(defineProps<ButtonProps>(), {
 	active: false
 })
 
+const sound = computed(() => props.muted ? null : 'ps4-dull');
 const tag = computed(() => (props.to ? NuxtLink : 'button'));
 
 const tagAttrs = computed(() =>

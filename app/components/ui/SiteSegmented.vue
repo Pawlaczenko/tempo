@@ -3,18 +3,22 @@
   <div
     ref="group"
     class="segmented"
+    :class="[{'segmented--bg': background},`segmented--bg-${background}`]"
     role="radiogroup"
     :aria-label="label"
     @keydown="onKeydown"
   >
     <button
-      v-for="opt in options"
+      v-for="(opt, index) in options"
       :key="opt.value"
       v-button-sound="{ sound, volume: 0.3 }"
       type="button"
       role="radio"
       class="segmented__item"
-      :class="{ 'segmented__item--active': opt.value === model }"
+      :class="{
+        'segmented__item--active': opt.value === model,
+        'segmented__item--progress': background && index <= activeIndex
+      }"
       :aria-checked="opt.value === model"
       :tabindex="opt.value === model ? 0 : -1"
       :disabled="disabled"
@@ -33,11 +37,13 @@ const props = withDefaults(defineProps<{
   label?: string
   disabled?: boolean
   sound?: string
+  background?: string
 }>(), {
-  sound: 'ps4-dull',
+  sound: 'ps4-dull'
 })
 
 const group = ref<HTMLElement>()
+const activeIndex = computed(() => props.options.findIndex(option => option.value === model.value))
 
 function onKeydown(e: KeyboardEvent) {
   const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']
@@ -68,6 +74,74 @@ function onKeydown(e: KeyboardEvent) {
   width: 100%;
   justify-content: space-between;
   padding-bottom: var(--edge);
+
+  &--bg {
+    background-color: var(--seg-bg);
+    border-radius: 9999px;
+    padding-top: var(--edge);
+    padding-bottom: calc(var(--edge) + 0.4rem);
+    padding-inline: .8rem;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+
+    &-100 {
+      --bg-w: 100%;
+      &::before {
+        clip-path: none !important;
+      }
+    }
+    &-75 {--bg-w: 75%;}
+    &-50 {--bg-w: 50%;}
+    &-25 {--bg-w: 25%;}
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: var(--bg-w);
+      height: 100%;
+      z-index: -1;
+      transition: width 0.2s ease;
+
+      background-image: linear-gradient(
+        110deg,
+        hsla(var(--base-color-primary), 42%, 100%) 0%,
+        var(--color-primary) 50%,
+        hsla(var(--base-color-primary), 42%, 100%) 100%
+      );
+      background-size: 200% 100%;
+
+      animation:
+        progress-shimmer 3s ease-in-out infinite alternate,
+        progress-wave 2.4s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes progress-wave {
+    0%, 100% {
+      clip-path: polygon(
+        0 0, 100% 0, 99.3% 12.5%, 98.3% 25%, 97.7% 37.5%,
+        97.5% 50%, 97.7% 62.5%, 98.3% 75%, 99.3% 87.5%,
+        100% 100%, 0 100%
+      );
+    }
+
+    50% {
+      clip-path: polygon(
+        0 0, 100% 0, 99.6% 12.5%, 98.8% 25%, 98.1% 37.5%,
+        97.7% 50%, 97.5% 62.5%, 98% 75%, 98.8% 87.5%,
+        100% 100%, 0 100%
+      );
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &--bg::before {
+      animation: none;
+    }
+  }
 }
 
 .segmented__item {
@@ -124,6 +198,18 @@ function onKeydown(e: KeyboardEvent) {
     transform: translateY(var(--edge));
     box-shadow: 0 0 0 var(--seg-edge);
     transition-duration: 0.02s;
+  }
+
+  .segmented--bg &--active {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+  }
+
+  .segmented--bg &--progress {
+    --seg-edge: color-mix(in oklch, var(--color-primary), black 22%);
+
+    background-color: var(--color-primary);
+    color: var(--color-white);
   }
 
   &:focus-visible {

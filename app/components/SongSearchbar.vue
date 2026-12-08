@@ -1,161 +1,178 @@
 <template>
     <form class="song_searchbar" @submit.prevent="handleSearch">
-        <div class="song_searchbar__input">
-            <input 
-                v-model="searchQuery" 
+        <div class="song_searchbar__field">
+            <input
+                v-model="searchQuery"
                 type="text"
-                name="search" 
-                :class="{'default-placeholder' : !props.enableWordRotation}"
-                placeholder="Search..." >
-            <button type="submit" class="song_searchbar__button">
-                <Icon name="lucide:search" class="song_searchbar__icon" aria-hidden="true" />
-            </button>
-            <span v-if="props.enableWordRotation" class="song_searchbar__placeholder">
-                Search for 
+                name="search"
+                autocomplete="off"
+                aria-label="Search"
+                :class="{ 'default-placeholder': !props.enableWordRotation }"
+                placeholder="Search..."
+            >
+
+            <span v-if="props.enableWordRotation" class="song_searchbar__placeholder" aria-hidden="true">
+                Search for
                 <span class="word-stack">
                     <Transition name="word">
                         <span :key="currentWord" class="word">{{ currentWord }}</span>
                     </Transition>
                 </span>
             </span>
+
+            <div class="song_searchbar__submit">
+                <SiteButton type="submit" size="s" aria-label="Search">
+                    <Icon name="lucide:search" aria-hidden="true" />
+                </SiteButton>
+            </div>
         </div>
     </form>
 </template>
 
 <script lang="ts" setup>
-    interface Props {
-        enableWordRotation?: boolean;
-    }
+interface Props {
+    enableWordRotation?: boolean
+}
 
-    const props = withDefaults(defineProps<Props>(), {
-        enableWordRotation: false
-    });
+const props = withDefaults(defineProps<Props>(), {
+    enableWordRotation: false,
+})
 
-    const { query, search } = useSongSearch()
-    
-    const searchQuery = ref(query.value || '');
+const { query, search } = useSongSearch()
 
-    watch(query, (value) => { searchQuery.value = value })
+const searchQuery = ref(query.value || '')
 
-    const handleSearch = () => search(searchQuery.value)
+watch(query, (value) => { searchQuery.value = value })
 
-    // ROTATING WORDS
-    const currentWordIndex = ref(0);
-    const ROTATION_SPEED = 2500; // 2.5 seconds
-        
-    const rotatingWords : string[] = ['a song', 'an artist', 'an album'];
-    const currentWord = computed(() => rotatingWords[currentWordIndex.value]);
+const handleSearch = () => search(searchQuery.value)
 
-    onMounted(() => {
-        if (props.enableWordRotation) {
-            setInterval(() => {
-                currentWordIndex.value = (currentWordIndex.value + 1) % rotatingWords.length;
-            }, ROTATION_SPEED);
-        }
-    });
+const ROTATION_SPEED = 2500
+const rotatingWords: string[] = ['a song', 'an artist', 'an album']
+const currentWordIndex = ref(0)
+const currentWord = computed(() => rotatingWords[currentWordIndex.value])
+
+let rotationTimer: ReturnType<typeof setInterval> | null = null
+
+onMounted(() => {
+    if (!props.enableWordRotation) return
+    rotationTimer = setInterval(() => {
+        currentWordIndex.value = (currentWordIndex.value + 1) % rotatingWords.length
+    }, ROTATION_SPEED)
+})
+
+onBeforeUnmount(() => {
+    if (rotationTimer) clearInterval(rotationTimer)
+})
 </script>
 
 <style scoped lang="scss">
-    .song_searchbar {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    
-        &__input {
-            width: 100%;
-            position: relative;
+.song_searchbar {
+    --field-height: 5.6rem;
+    --field-pad: 2.4rem;
 
-            .song_searchbar__button {
-                position: absolute;
-                width: 5.6rem;
-                height: 100%;
-                background: var(--color-primary);
-                border: none;
-                right: 0;
-                top: 0;
-                border-radius: 0 2.4rem 2.4rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                cursor: pointer;
+    &__field {
+        position: relative;
+        width: 100%;
+    }
 
-                &:hover {
-                    background: var(--color-primary-dark);
-                }
-            }
+    input {
+        width: 100%;
+        height: var(--field-height);
+        // z prawej miejsce na przycisk
+        padding: 0 7.2rem 0 var(--field-pad);
+        font-family: var(--font-family-primary);
+        font-size: 1.7rem;
+        font-weight: 400;
+        color: inherit;
 
-            .song_searchbar__icon {
-                color: var(--color-white);
-                pointer-events: none;
-            }
+        background: var(--color-white, #fff);
+        border: 2px solid var(--color-grey-light);
+        border-radius: 9999px;
+        // wgłębienie: cień od góry w środku + jasna "krawędź" pod spodem
+        box-shadow:
+            inset 0 0.2rem 0.5rem rgba(0, 0, 0, 0.1),
+            0 0.2rem 0 rgba(255, 255, 255, 0.9);
+        transition: border-color 0.12s ease-out, box-shadow 0.12s ease-out;
 
-            input {
-                width: 100%;
-                padding: 1.2rem 2.8rem 1.2rem 2.8rem;
-                font-size: 1.7rem;
-                border: 2px solid var(--color-grey-light);
-                border-radius: 2.4rem;
-                transition: all 0.3s ease;
-                font-weight: 500;
+        &:not(.default-placeholder)::placeholder {
+            opacity: 0;
+        }
 
-                &:not(.default-placeholder)::placeholder {
-                    opacity: 0;
-                }
-
-                &:focus {
-                    outline: none;
-                    border-color: var(--color-primary);
-
-                    & ~ .song_searchbar__icon {
-                        color: var(--color-primary);
-                    }
-
-                    & ~ .song_searchbar__placeholder {
-                        opacity: 0;
-                    }
-                }
-
-                &:not(:placeholder-shown) ~ .song_searchbar__placeholder {
-                    opacity: 0;
-                }
-            }
-
-            .song_searchbar__placeholder {
-                position: absolute;
-                top: 50%;
-                left: 2.8rem;
-                transform: translateY(-50%);
-                font-size: 1.7rem;
-                color: var(--color-grey-dark);
-                font-weight: 500;
-                pointer-events: none;
-
-                .word-stack {
-                    display: inline-grid;
-                    min-width: 6ch;
-                }
-
-                .word-stack > span {                    
-                    grid-area: 1 / 1;
-                    white-space: nowrap;
-                }
-            }
+        &:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow:
+                inset 0 0.2rem 0.5rem rgba(0, 0, 0, 0.12),
+                0 0 0 0.35rem color-mix(in srgb, var(--color-primary) 22%, transparent);
         }
     }
 
+    &__placeholder {
+        position: absolute;
+        top: 50%;
+        left: var(--field-pad);
+        transform: translateY(-50%);
+        font-size: 1.7rem;
+        font-weight: 400;
+        color: var(--color-grey-dark);
+        pointer-events: none;
+        transition: opacity 0.12s ease-out;
+
+        .word-stack {
+            display: inline-grid;
+            min-width: 6ch;
+        }
+
+        .word-stack > span {
+            grid-area: 1 / 1;
+            white-space: nowrap;
+        }
+
+        // wyróżnij rotujące słowo
+        .word {
+            color: var(--color-primary);
+        }
+    }
+
+    // placeholder znika, gdy pole ma fokus albo tekst
+    &__field:focus-within &__placeholder,
+    input:not(:placeholder-shown) ~ &__placeholder {
+        opacity: 0;
+    }
+
+    // przycisk w polu; krawędź 3D wystaje o ~4px pod spodem, stąd korekta środka
+    &__submit {
+        position: absolute;
+        right: 0.8rem;
+        top: 50%;
+        transform: translateY(calc(-50% - 0.2rem));
+    }
+}
+
+.word-enter-active,
+.word-leave-active {
+    transition: transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.22s ease;
+}
+
+.word-enter-from {
+    opacity: 0;
+    transform: translateY(-0.6em);
+}
+
+.word-leave-to {
+    opacity: 0;
+    transform: translateY(0.6em);
+}
+
+@media (prefers-reduced-motion: reduce) {
     .word-enter-active,
     .word-leave-active {
-    transition: transform 220ms ease, opacity 220ms ease;
+        transition: opacity 0.1s;
+        transform: none;
     }
-
-    .word-enter-from {
-    opacity: 0;
-    transform: translateY(-0.45em);
-    }
-
-    .word-leave-to {
-    opacity: 0;
-    transform: translateY(0.45em);
-    }
+}
 </style>

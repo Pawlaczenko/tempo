@@ -84,6 +84,7 @@ watch(size, (newSize) => {
         .iconify {
             width: 1.4em;
             height: 1.4em;
+            color: var(--color-primary);
         }
     }
     &__item_label {

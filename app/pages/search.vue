@@ -1,3 +1,32 @@
+<template>
+  <main class="search-page" :class="`search-page--${status}`">
+
+    <hgroup class="search-page__info">
+      <p class="text-lg color-muted">
+        Search results for
+      </p>
+      <h3>
+        {{ q }}
+      </h3>
+      <p class="color-muted">{{ songs.length }} results found</p>
+    </hgroup>
+
+    <p v-if="q.length < 2" class="search-page__message">Type a song title or an artist to start.</p>
+    <LoadingSpinner v-else-if="status === 'pending'" />
+    <p v-else-if="error" class="search-page__message">{{ errorMessage }}</p>
+    <p v-else-if="!songs.length" class="search-page__message">No songs with lyrics found for "{{ q }}".</p>
+
+    <div v-else>
+      <ul class="search-page__results">
+        <li v-for="song in songs" :key="song.id">
+          <SongCard :song="song" />
+        </li>
+      </ul>
+  
+      <SongGameSelect :song="songs[0]" />
+    </div>
+  </main>
+</template>
 <script lang="ts" setup>
 import type { SongSummary } from '#shared/types'
 
@@ -18,29 +47,22 @@ const errorMessage = computed(() =>
     : 'Something went wrong. Try again.',
 )
 
-
-useSeoMeta({ title: () => (q.value ? `Search: ${q.value}` : 'Search') })
+useSeoMeta({ title: () => (q.value ? `Search: ${q.value}` : 'Search') });
 </script>
-
-<template>
-  <main class="search-page" :class="`search-page--${status}`">
-
-    <p v-if="q.length < 2" class="search-page__message">Type a song title or an artist to start.</p>
-    <LoadingSpinner v-else-if="status === 'pending'" />
-    <p v-else-if="error" class="search-page__message">{{ errorMessage }}</p>
-    <p v-else-if="!songs.length" class="search-page__message">No songs with lyrics found for "{{ q }}".</p>
-
-    <ul v-else class="search-page__results">
-      <li v-for="song in songs" :key="song.id">
-        <SongCard :song="song" />
-      </li>
-    </ul>
-  </main>
-</template>
 <style lang="scss" scoped>
 .search-page {
   min-width: 0;
   width: 100%;
+
+  &__info {
+    padding-bottom: 1.2rem;
+    margin-bottom: 1.2rem;
+    border-bottom: 1px solid var(--color-grey-lightest);
+
+    p {
+      margin-top: .6rem;
+    }
+  }
 
   &--pending {
     display: flex;
@@ -55,7 +77,7 @@ useSeoMeta({ title: () => (q.value ? `Search: ${q.value}` : 'Search') })
 
   &__results {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 40rem), 1fr));
     gap: 1.6rem;
     list-style: none;
     padding: 0;

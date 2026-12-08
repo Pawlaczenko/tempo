@@ -3,12 +3,17 @@
     --base-color-primary: 18, 89%;
     --color-primary: hsla(var(--base-color-primary), 70%, 100%);
     --color-primary-opace: hsla(var(--base-color-primary), 70%, 30%);
+    --color-primary-light: hsla(var(--base-color-primary), 90%, 50%);
     --color-primary-dark: hsla(var(--base-color-primary), 60%, 100%);
+    --color-primary-darker: hsla(var(--base-color-primary), 48%, 100%);
+    --color-primary-focus: hsla(var(--base-color-primary), 60%, 100%);
 
     --base-color-secondary: 218, 12%;
     --color-secondary: hsla(var(--base-color-secondary), 47%, 100%);
     --color-secondary-dark: hsla(var(--base-color-secondary), 35%, 100%);
     --color-secondary-darker: hsla(var(--base-color-secondary), 25%, 100%);
+    --color-secondary-light: hsla(var(--base-color-secondary), 95%, 100%);
+    --color-secondary-focus: hsla(var(--base-color-secondary), 58%, 100%);
 
     --base-color-grey: 180, 1%;
     --color-grey-light: hsla(var(--base-color-grey), 75%, 100%);

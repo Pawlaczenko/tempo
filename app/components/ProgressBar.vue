@@ -6,7 +6,7 @@
 
 <script lang="ts" setup>
   interface ProgressBarProps {
-    progress: number //0-100
+    progress?: number //0-100
   }
   const props = withDefaults(defineProps<ProgressBarProps>(), {
     progress: 0
@@ -43,16 +43,6 @@
       );
       background-size: 200% 100%;
       animation: progress-shimmer 3s ease-in-out infinite alternate;
-    }
-  }
-
-  @keyframes progress-shimmer {
-    from {
-      background-position: 0% 50%;
-    }
-
-    to {
-      background-position: 100% 50%;
     }
   }
 

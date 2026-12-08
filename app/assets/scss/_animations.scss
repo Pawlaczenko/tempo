@@ -3,9 +3,11 @@
         opacity: 0;
         transform: translateY(1rem);
     }
+
     75% {
         opacity: 0.9;
     }
+
     100% {
         opacity: 1;
         transform: translateY(0);
@@ -50,10 +52,21 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     .pop-enter-active,
     .pop-leave-active,
     .pop-enter-active .page_settings__item {
         transition: none;
         animation: none;
+    }
+}
+
+@keyframes progress-shimmer {
+    from {
+        background-position: 0% 50%;
+    }
+
+    to {
+        background-position: 100% 50%;
     }
 }

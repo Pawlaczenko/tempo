@@ -40,6 +40,6 @@
     display: grid;
     grid-template-columns: 1fr;
     grid-template-rows: auto minmax(0, 1fr);
-    row-gap: 4.8rem;
+    row-gap: 3.2rem;
   }
 </style>

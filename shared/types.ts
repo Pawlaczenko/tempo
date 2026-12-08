@@ -25,3 +25,5 @@ export interface SongLyrics extends SongSummary {
 export type Status = 'idle' | 'correct' | 'wrong'
 export interface Letter { char: string; index: number }
 export type Size = 's' | 'm' | 'l'
+export type LyricsLength = '100' | '75' | '50' | '25'
+export type GameMode = 'wpm' | 'multiplayer'
