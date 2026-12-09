@@ -1,38 +1,36 @@
 <template>
-    <div v-if="props.song" class="song_game_select">
-            <Popup labelledby="game-select-title" @close="emit('close')">
-                <div class="gameSelect">
-                    <hgroup>
-                        <AlbumCover :album="props.song.album" :cover="props.song.cover" :size="'l'" />
-                        <div>
-                            <h4 id="game-select-title">
-                            {{ props.song.track }}
-                            </h4>
-                            <p>
-                                by {{ props.song.artist }}
-                            </p>
-                        </div>
-                    </hgroup>
-                    <div class="gameSelect__group gameSelect__length">
-                        <p>
-                            <strong>Select lyrics length:</strong>
-                        </p>
-                        <SiteSegmented v-model="selectedLength" :options="gameLengthOptions" :background="selectedLength" />
-                        <p class="text-sm color-muted">{{ lyricsLengthInfo }}</p>
-                    </div>
-                    <div class="gameSelect__group gameSelect__mode">
-                        <p>
-                            <strong>Select game mode:</strong>
-                        </p>
-                        <GameModeSelect v-model="selectedMode" />
-                    </div>
-                    <SiteButton :size="'s'" :to="`/song/${song?.id}`">
-                        Type the lyrics
-                        <Icon name="lucide:play" />
-                    </SiteButton>
+    <Popup v-if="props.song" labelledby="game-select-title" @close="emit('close')">
+        <div class="gameSelect">
+            <hgroup>
+                <AlbumCover :album="props.song.album" :cover="props.song.cover" :size="'l'" />
+                <div>
+                    <h4 id="game-select-title">
+                    {{ props.song.track }}
+                    </h4>
+                    <p>
+                        by {{ props.song.artist }}
+                    </p>
                 </div>
-            </Popup>
-    </div>  
+            </hgroup>
+            <div class="gameSelect__group gameSelect__length">
+                <p>
+                    <strong>Select lyrics length:</strong>
+                </p>
+                <SiteSegmented v-model="selectedLength" :options="gameLengthOptions" :background="selectedLength" />
+                <p class="text-sm color-muted">{{ lyricsLengthInfo }}</p>
+            </div>
+            <div class="gameSelect__group gameSelect__mode">
+                <p>
+                    <strong>Select game mode:</strong>
+                </p>
+                <GameModeSelect v-model="selectedMode" />
+            </div>
+            <SiteButton :size="'s'" :to="`/song/${song?.id}`">
+                Type the lyrics
+                <Icon name="lucide:play" />
+            </SiteButton>
+        </div>
+    </Popup>
 </template>
 <script lang="ts" setup>
 import Popup from './ui/Popup.vue';

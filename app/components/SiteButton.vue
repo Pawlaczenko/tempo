@@ -4,8 +4,9 @@
 			'btn-wrap',
 			`btn-wrap--${variant}`,
 			`btn-wrap--${size}`,
-			{ 'btn-wrap--disabled': disabled },
+			{ 'btn-wrap--disabled': disabled || loading },
 			{ 'btn-wrap--active': active },
+			{'btn-wrap--spin': loading}
 		]"
 	>
 		<component :is="tag" v-button-sound="{ sound: sound, volume: 0.3 }" class="btn" v-bind="{ ...$attrs, ...tagAttrs }">
@@ -29,7 +30,8 @@ interface ButtonProps {
 	type?: 'button' | 'submit' | 'reset'
 	disabled?: boolean,
 	active?: boolean,
-	muted?: boolean
+	muted?: boolean,
+	loading?: boolean
 }
 
 const props = withDefaults(defineProps<ButtonProps>(), {
@@ -49,6 +51,6 @@ const tagAttrs = computed(() =>
 				'aria-disabled': props.disabled || undefined,
 				tabindex: props.disabled ? -1 : undefined,
 			}
-		: { type: props.type, disabled: props.disabled },
+		: { type: props.type, disabled: props.disabled || props.loading },
 );
 </script>

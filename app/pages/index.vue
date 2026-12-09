@@ -10,15 +10,34 @@
     <span class="lead">
       or
     </span>
-    <SiteButton class="" :variant="'secondary'">
+    <SiteButton class="" :variant="'secondary'" :loading="isLoading" @click="getSongOfTheDay">
       Try the song of the day
-      <Icon name="lucide:audio-waveform" class="song-searchbar__icon" aria-hidden="true" />
+      <Icon 
+        :name="isLoading ? 'lucide:loader-circle':'lucide:audio-waveform'" 
+        class="song-searchbar__icon" 
+        aria-hidden="true" />
     </SiteButton>
+
+    <SongGameSelect v-if="dailySongOpened && songOfTheDay" :song="songOfTheDay" @close="dailySongOpened = false" />
   </div>
+
 </template>
 
 <script lang="ts" setup>
+import type { SongSummary } from '~~/shared/types';
 
+  const songOfTheDay = ref<SongSummary | null>(null);
+  const dailySongOpened = ref(false);
+  const isLoading = ref(false);
+
+  async function getSongOfTheDay() {
+    isLoading.value = true;
+    if(!songOfTheDay.value) {
+      songOfTheDay.value = await $fetch<SongSummary>('/api/songs/daily');
+      dailySongOpened.value = true;
+      isLoading.value = false;
+    }
+  }
 </script>
 
 <style scoped lang="scss">

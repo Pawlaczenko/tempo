@@ -77,6 +77,12 @@
 		}
 	}
 
+	&--spin {
+		.iconify {
+			animation: spin 1s infinite;
+		}
+	}
+
 	// warianty
 	&--secondary {
 		--btn-bg: var(--color-secondary);

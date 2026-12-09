@@ -70,3 +70,9 @@
         background-position: 100% 50%;
     }
 }
+
+@keyframes spin {
+    to {
+        rotate: 360deg;
+    }
+}

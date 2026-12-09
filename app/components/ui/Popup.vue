@@ -118,7 +118,6 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   background: rgba(15, 15, 20, 0.58);
-  backdrop-filter: blur(0.2rem);
 }
 
 .popup {

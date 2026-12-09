@@ -19,10 +19,6 @@
       <p class="text-xl decorated">
         Tempo works best on a desktop or laptop with a physical keyboard. Typing-test accuracy can be difficult to maintain on a mobile device.
       </p>
-      <SiteButton class="" :variant="'secondary'">
-        Try the Song of the Day
-        <Icon name="lucide:audio-waveform" class="song-searachbar__icon" aria-hidden="true" />
-      </SiteButton>
     </div>
   </div>
 </template>
@@ -35,6 +31,8 @@
   .about_page {
     display: grid;
     grid-template-columns: 1.1fr 0.9fr;
+
+    padding-bottom: 6.4rem;
 
     h1 {
       margin-bottom: 2.4rem;
