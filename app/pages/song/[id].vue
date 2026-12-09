@@ -8,7 +8,7 @@
       <hgroup>
         <p class="song-page__title text-md font-bold">
           {{ song.track }} <br>
-          <span class="song-page__author">by {{ song.artist }}</span>
+          <span class="song-page__author">by {{ song.artist }}{{ lyricsLengthMessage }}</span>
         </p>
         <GameTimer :ms="elapsedMs" />
         <div v-if="elapsedMs > 0" class="song-page__results text-md font-bold">
@@ -58,7 +58,14 @@
     error.value?.status === 404
         ? 'Lyrics not found for this song.'
         : 'Could not load this song. Try again.',
-    )
+    );
+
+    const lyricsLengthMessage = computed(() => {
+      switch(gameSetupStore.lyricsLength){
+        case '100': return '';
+        default: return ` - ${gameSetupStore.lyricsLength}% of the lyrics shown`;
+      }
+    });
 
     const { WPM, accuracy, lines, cursor, statuses, isFinished, progress, onKeydown, reset, elapsedMs } = useTypingGame(() => song.value?.lyrics ?? '', gameSetupStore.lyricsLength)
     const lyricsRef = ref<{ focus: () => void }>();

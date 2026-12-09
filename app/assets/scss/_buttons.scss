@@ -177,4 +177,14 @@
 		color: var(--icon-color);
 		transition: color 0.1s ease-in;
 	}
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0 0 calc(var(--btn-lift) * -1) 0;
+	}
+}
+
+.btn-wrap:not(.btn-wrap--disabled):active .btn::before {
+	top: calc(var(--btn-edge-offset) * -1);
 }

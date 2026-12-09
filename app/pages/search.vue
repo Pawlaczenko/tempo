@@ -1,29 +1,24 @@
 <template>
   <main class="search-page" :class="`search-page--${status}`">
-
     <hgroup class="search-page__info">
-      <p class="text-lg color-muted">
-        Search results for
-      </p>
-      <h3>
-        {{ q }}
-      </h3>
+      <p class="text-lg color-muted">Search results for</p>
+      <h3>{{ q }}</h3>
       <p class="color-muted">{{ songs.length }} results found</p>
     </hgroup>
-
-    <p v-if="q.length < 2" class="search-page__message">Type a song title or an artist to start.</p>
-    <LoadingSpinner v-else-if="status === 'pending'" />
-    <p v-else-if="error" class="search-page__message">{{ errorMessage }}</p>
-    <p v-else-if="!songs.length" class="search-page__message">No songs with lyrics found for "{{ q }}".</p>
-
-    <div v-else>
-      <ul class="search-page__results">
-        <li v-for="song in songs" :key="song.id">
-          <SongCard @click="handleSelectSong" :song="song" />
-        </li>
-      </ul>
-  
-      <SongGameSelect v-if="selectedSong" :song="selectedSong" @close="selectedSong = undefined" />
+    <div class="scroll_wrapper">
+      <p v-if="q.length < 2" class="search-page__message">Type a song title or an artist to start.</p>
+      <LoadingSpinner v-else-if="status === 'pending'" />
+      <p v-else-if="error" class="search-page__message">{{ errorMessage }}</p>
+      <p v-else-if="!songs.length" class="search-page__message">No songs with lyrics found for "{{ q }}".</p>
+      <div v-else>
+        <ul class="search-page__results">
+          <li v-for="song in songs" :key="song.id">
+            <SongCard :song="song" @click="handleSelectSong" />
+          </li>
+        </ul>
+    
+        <SongGameSelect v-if="selectedSong" :song="selectedSong" @close="selectedSong = undefined" />
+      </div>
     </div>
   </main>
 </template>
@@ -59,10 +54,20 @@ useSeoMeta({ title: () => (q.value ? `Search: ${q.value}` : 'Search') });
   min-width: 0;
   width: 100%;
 
+  .scroll_wrapper {
+    padding-bottom: 3.2rem;
+  }
+
+  &__scroll {
+    flex: 1;
+    overflow-y: auto;
+  }
+
   &__info {
     padding-bottom: 1.2rem;
     margin-bottom: 1.2rem;
     border-bottom: 1px solid var(--color-grey-lightest);
+    width: 100%;
 
     p {
       margin-top: .6rem;
@@ -71,8 +76,9 @@ useSeoMeta({ title: () => (q.value ? `Search: ${q.value}` : 'Search') });
 
   &--pending {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
+    flex-direction: column;
   }
 
   &__message {
@@ -86,6 +92,7 @@ useSeoMeta({ title: () => (q.value ? `Search: ${q.value}` : 'Search') });
     gap: 1.6rem;
     list-style: none;
     padding: 0;
+    margin-bottom: 3.2rem;
   }
 
   &__results li {
