@@ -15,6 +15,7 @@
     "@nuxt/icon": "^2.6.2",
     "@nuxt/image": "^2.2.1",
     "@pinia/nuxt": "^1.0.3",
+    "album-art": "^4.0.5",
     "button-sounds": "^1.0.0",
     "eslint": "^10.15.0",
     "nuxt": "^4.6.4",

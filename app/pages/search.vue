@@ -13,7 +13,7 @@
       <div v-else>
         <ul class="search-page__results">
           <li v-for="song in songs" :key="song.id">
-            <SongCard :song="song" @click="handleSelectSong" />
+            <SongCard :song="song" @click="handleSelectSong"/>
           </li>
         </ul>
     

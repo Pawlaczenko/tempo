@@ -3,9 +3,7 @@
             <Popup labelledby="game-select-title" @close="emit('close')">
                 <div class="gameSelect">
                     <hgroup>
-                        <figure class="gameSelect__album">
-                            A
-                        </figure>
+                        <AlbumCover :album="props.song.album" :cover="props.song.cover" :size="'l'" />
                         <div>
                             <h4 id="game-select-title">
                             {{ props.song.track }}
@@ -80,14 +78,6 @@ import SiteSegmented from './ui/SiteSegmented.vue';
             gap: 1.8rem;
             margin-bottom: 1.4rem;
             padding-right: 5.4rem;
-        }
-        &__album {
-            --album-size: 9.2rem;
-            background-color: grey;
-            width: var(--album-size);
-            height: var(--album-size);
-            border-radius: 4px;
-            flex-shrink: 0;
         }
         &__group {
             p {

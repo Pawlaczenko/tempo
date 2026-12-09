@@ -15,6 +15,7 @@ export interface SongSummary {
   artist: string
   album: string
   duration: number
+  cover?: string | null
 }
 
 export interface SongLyrics extends SongSummary {
