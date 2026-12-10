@@ -25,6 +25,7 @@
   },
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.155",
+    "@types/node": "^26.6.12",
     "sass": "^1.108.2",
     "typescript": "^6.0.3",
     "vue-tsc": "^3.3.14"

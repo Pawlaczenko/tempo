@@ -1,67 +1,55 @@
-import type { LyricsLength, Status } from '#shared/types'
-
-const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '');
+import type { LyricsLength } from '#shared/types';
 
 export function useTypingGame(lyrics: MaybeRefOrGetter<string>, lyricsLength: LyricsLength) {
-  const { lines, chars } = useTypingText(lyrics, lyricsLength)
-  const stopwatch = useStopwatch()
+  const { lines, chars } = useTypingText(lyrics, lyricsLength);
+  const stopwatch = useStopwatch();
 
-  const cursor = ref(0)
-  const statuses = ref<Status[]>([])
-  const sampledCharacters = ref(0)
-  const sampledMistakes = ref(0)
-  const isFinished = computed(() => chars.value.length > 0 && cursor.value >= chars.value.length);
-  const WPM = computed(() => {
-    const minutes = stopwatch.elapsedSeconds.value / 60;
+  const state = reactive<TypingState>(createTypingState(0));
+  const cursor = computed(() => state.cursor);
+  const statuses = computed(() => state.statuses);
 
-    return minutes === 0
-      ? 0
-      : Math.max(0,Math.floor((sampledCharacters.value / 5 - sampledMistakes.value) / minutes));
-  });
+  const sampledCharacters = ref(0);
+  const sampledMistakes = ref(0);
 
-  const accuracy = computed(() => {
-    return sampledCharacters.value === 0 ? 0 : Math.floor(((sampledCharacters.value - sampledMistakes.value) / sampledCharacters.value) * 100);
-  });
-
+  const isFinished = computed(() => isTypingFinished(state, chars.value));
+  const WPM = computed(() =>
+    calcWpm(sampledCharacters.value, sampledMistakes.value, stopwatch.elapsedSeconds.value),
+  );
+  const accuracy = computed(() => calcAccuracy(sampledCharacters.value, sampledMistakes.value));
   const progress = computed(() =>
-    chars.value.length === 0 ? 0 : (cursor.value / chars.value.length) * 100,
+    chars.value.length === 0 ? 0 : (state.cursor / chars.value.length) * 100,
   );
 
   function reset() {
-    cursor.value = 0;
-    statuses.value = Array(chars.value.length).fill('idle');
-    sampledCharacters.value = 0;
-    sampledMistakes.value = 0;
-    stopwatch.reset();
+    Object.assign(state, createTypingState(chars.value.length))
+    sampledCharacters.value = 0
+    sampledMistakes.value = 0
+    stopwatch.reset()
   }
 
   function sampleProgress() {
-    sampledCharacters.value = statuses.value.filter(status => status !== 'idle').length;
-    sampledMistakes.value = statuses.value.filter(status => status === 'wrong').length;
+    const { typed, wrong } = countStatuses(state.statuses)
+    sampledCharacters.value = typed
+    sampledMistakes.value = wrong
   }
 
   watch(stopwatch.elapsedSeconds, sampleProgress);
   watch(chars, reset, { immediate: true });
 
   function onKeydown(e: KeyboardEvent) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (!(e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace')) return;
-    e.preventDefault();
-    if (isFinished.value) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return
+    if (!(e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace')) return
+    e.preventDefault()
+    if (isFinished.value) return
 
-    if (e.key === 'Backspace') {
-      if (cursor.value > 0) statuses.value[--cursor.value] = 'idle';
-      return;
-    }
+    const key = e.key === 'Enter' ? '\n' : e.key
+    if (key !== 'Backspace') stopwatch.start()
 
-    stopwatch.start();
-    const typed = e.key === 'Enter' ? '\n' : e.key;
-    statuses.value[cursor.value] = norm(typed) === norm(chars.value[cursor.value]!) ? 'correct' : 'wrong';
-    cursor.value++;
+    applyKey(state, key, chars.value)
 
     if (isFinished.value) {
-      stopwatch.stop();
-      sampleProgress();
+      stopwatch.stop()
+      sampleProgress()
     }
   }
 

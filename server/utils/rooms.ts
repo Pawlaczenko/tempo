@@ -1,0 +1,91 @@
+import { randomBytes, randomInt, scrypt, timingSafeEqual } from 'node:crypto'
+import { promisify } from 'node:util'
+import type { LyricsLength } from '#shared/types'
+
+const scryptAsync = promisify(scrypt)
+
+export interface Player {
+  id: string
+  nickname: string
+  ready: boolean
+  connected: boolean
+}
+
+export interface Room {
+  code: string
+  hostId: string
+  songId: number
+  lyrics: string
+  lyricsLength: LyricsLength
+  chars: string[]
+  password: { salt: string, hash: string } | null
+  players: Player[]
+  status: 'waiting' | 'lobby' | 'countdown' | 'racing' | 'finishing' | 'finished'
+  createdAt: number
+}
+
+const rooms = new Map<string, Room>()
+
+const ROOM_TTL_MS = 30 * 60 * 1000
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+
+function generateCode() {
+  let code = ''
+  for (let i = 0; i < 6; i++) code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]
+  return code
+}
+
+function purgeExpired() {
+  const now = Date.now()
+  for (const [code, room] of rooms) {
+    if (!room.players.some(p => p.connected) && now - room.createdAt > ROOM_TTL_MS) {
+      rooms.delete(code)
+    }
+  }
+}
+
+export async function hashPassword(password: string) {
+  const salt = randomBytes(16)
+  const hash = (await scryptAsync(password, salt, 32)) as Buffer
+  return { salt: salt.toString('hex'), hash: hash.toString('hex') }
+}
+
+export async function verifyPassword(password: string, stored: { salt: string, hash: string }) {
+  const hash = (await scryptAsync(password, Buffer.from(stored.salt, 'hex'), 32)) as Buffer
+  return timingSafeEqual(hash, Buffer.from(stored.hash, 'hex'))
+}
+
+export function getRoom(code: string) {
+  return rooms.get(code.toUpperCase())
+}
+
+export async function createRoom(input: {
+  playerId: string
+  nickname: string
+  password: string | null
+  songId: number
+  lyrics: string
+  lyricsLength: LyricsLength
+  chars: string[]
+}): Promise<Room> {
+  purgeExpired()
+
+  let code = generateCode()
+  while (rooms.has(code)) code = generateCode()
+
+  const room: Room = {
+    code,
+    hostId: input.playerId,
+    songId: input.songId,
+    lyrics: input.lyrics,
+    lyricsLength: input.lyricsLength,
+    chars: input.chars,
+    password: input.password ? await hashPassword(input.password) : null,
+    players: [{ id: input.playerId, nickname: input.nickname, ready: false, connected: false }],
+    status: 'waiting',
+    createdAt: Date.now(),
+  }
+
+  rooms.set(code, room)
+  return room
+}
