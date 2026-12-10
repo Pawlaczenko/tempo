@@ -32,6 +32,9 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Song not found' })
   }
 
+  const trackName = track.trackName;
+  const artist = track.artistName;
+
   const { chars } = buildTypingText(track.plainLyrics, lyricsLength)
 
   const room = await createRoom({
@@ -39,6 +42,8 @@ export default defineEventHandler(async (event) => {
     nickname,
     password,
     songId,
+    track: trackName,
+    artist,
     lyrics: track.plainLyrics,
     lyricsLength,
     chars,

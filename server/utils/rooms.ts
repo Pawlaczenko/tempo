@@ -4,6 +4,8 @@ import type { LyricsLength } from '#shared/types'
 
 const scryptAsync = promisify(scrypt)
 
+export type RoomStatus = 'waiting' | 'lobby' | 'countdown' | 'racing' | 'finishing' | 'finished';
+
 export interface Player {
   id: string
   nickname: string
@@ -15,13 +17,38 @@ export interface Room {
   code: string
   hostId: string
   songId: number
+  track: string
+  artist: string
   lyrics: string
   lyricsLength: LyricsLength
   chars: string[]
   password: { salt: string, hash: string } | null
   players: Player[]
-  status: 'waiting' | 'lobby' | 'countdown' | 'racing' | 'finishing' | 'finished'
+  status: RoomStatus
   createdAt: number
+}
+
+export interface RoomBasicInfo {
+  code: string
+  songId: number
+  track: string
+  artist: string
+  hasPassword: boolean
+  status: RoomStatus
+  playerCount: number
+  full: boolean
+}
+
+export interface CreateRoomProps {
+  playerId: string
+  nickname: string
+  password: string | null
+  songId: number
+  track: string
+  artist: string
+  lyrics: string
+  lyricsLength: LyricsLength
+  chars: string[]
 }
 
 const rooms = new Map<string, Room>()
@@ -59,15 +86,7 @@ export function getRoom(code: string) {
   return rooms.get(code.toUpperCase())
 }
 
-export async function createRoom(input: {
-  playerId: string
-  nickname: string
-  password: string | null
-  songId: number
-  lyrics: string
-  lyricsLength: LyricsLength
-  chars: string[]
-}): Promise<Room> {
+export async function createRoom(input: CreateRoomProps): Promise<Room> {
   purgeExpired()
 
   let code = generateCode()
@@ -77,6 +96,8 @@ export async function createRoom(input: {
     code,
     hostId: input.playerId,
     songId: input.songId,
+    track: input.track,
+    artist: input.artist,
     lyrics: input.lyrics,
     lyricsLength: input.lyricsLength,
     chars: input.chars,

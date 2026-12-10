@@ -45,14 +45,14 @@
     import type { SongLyrics } from '#shared/types'
 
     const gameSetupStore = useGameSetupStore();
-    const route = useRoute()
-    const songId = computed(() => route.params.id as string)
+    const route = useRoute();
+    const songId = computed(() => route.params.id as string);
 
     const { data: song, status, error } = await useAsyncData(
         () => `song:${songId.value}`,
         () => $fetch<SongLyrics>(`/api/songs/${songId.value}`),
         { watch: [songId], default: () => null, lazy: true },
-    )
+    );
 
     const errorMessage = computed(() =>
     error.value?.status === 404

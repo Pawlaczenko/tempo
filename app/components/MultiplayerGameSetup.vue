@@ -67,7 +67,7 @@
           playerId: getPlayerId()
         }
       })
-      await navigateTo({path: `/song/${props.songId}`, query: {room: code}});
+      await navigateTo({path: `/room/${code}`});
     } catch(e){
       createError.value = (e as {statusMessage?: string}).statusMessage ?? "Something went wrong";
     } finally {
@@ -82,7 +82,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 2.4rem;
+      gap: 1.2rem;
       margin-top: 2.4rem;
 
       .btn-wrap {

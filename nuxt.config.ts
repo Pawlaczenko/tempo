@@ -4,6 +4,9 @@ export default defineNuxtConfig({
   nitro: {
     experimental: { database: true },
   },
+  routeRules: {
+    '/room/**': { ssr: false },
+  },
   modules: [
     '@pinia/nuxt',
     '@nuxt/image',
