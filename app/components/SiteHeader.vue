@@ -33,7 +33,7 @@ import logo from '~/assets/images/logo.png'
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 2.4rem;
+    gap: 1rem;
 
     &__logo {
       flex-shrink: 0;
@@ -45,7 +45,7 @@ import logo from '~/assets/images/logo.png'
     }
 
     &__menu {
-      margin-right: 2.4rem;
+      margin-right: 1.2rem;
       ul {
         display: flex;
         align-items: center;
@@ -59,7 +59,7 @@ import logo from '~/assets/images/logo.png'
         a {
           text-decoration: none;
           color: black;
-          font-size: 2rem;
+          font-size: 1.6rem;
           position: relative;
           transition: color 0.3s ease;
 
