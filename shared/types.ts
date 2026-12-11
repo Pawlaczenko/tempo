@@ -28,3 +28,17 @@ export interface Letter { char: string; index: number }
 export type Size = 's' | 'm' | 'l'
 export type LyricsLength = '100' | '75' | '50' | '25'
 export type GameMode = 'wpm' | 'multiplayer'
+export type RoomStatus = 'waiting' | 'lobby' | 'countdown' | 'racing' | 'finishing' | 'finished';
+
+export interface RoomBasicInfo {
+  code: string
+  songId: number
+  track: string
+  artist: string
+  hostNickname: string
+  hasPassword: boolean
+  status: RoomStatus
+  playerCount: number
+  full: boolean
+  me: { nickname: string, isHost: boolean } | null
+}

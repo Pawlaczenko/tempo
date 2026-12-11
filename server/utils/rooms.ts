@@ -1,10 +1,8 @@
 import { randomBytes, randomInt, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
-import type { LyricsLength } from '#shared/types'
+import type { LyricsLength, RoomStatus } from '#shared/types'
 
 const scryptAsync = promisify(scrypt)
-
-export type RoomStatus = 'waiting' | 'lobby' | 'countdown' | 'racing' | 'finishing' | 'finished';
 
 export interface Player {
   id: string
@@ -26,17 +24,6 @@ export interface Room {
   players: Player[]
   status: RoomStatus
   createdAt: number
-}
-
-export interface RoomBasicInfo {
-  code: string
-  songId: number
-  track: string
-  artist: string
-  hasPassword: boolean
-  status: RoomStatus
-  playerCount: number
-  full: boolean
 }
 
 export interface CreateRoomProps {
@@ -109,4 +96,39 @@ export async function createRoom(input: CreateRoomProps): Promise<Room> {
 
   rooms.set(code, room)
   return room
+}
+
+export async function joinRoom(
+  room: Room,
+  input: { playerId: string, nickname: string, password: string | null },
+) {
+  const existing = room.players.find(p => p.id === input.playerId)
+  if (existing) return existing
+
+  if (room.players.length >= 2) {
+    throw createError({ statusCode: 409, statusMessage: 'Room is full' })
+  }
+
+  if (room.players.some(p => p.nickname.toLowerCase() === input.nickname.toLowerCase())) {
+    throw createError({ statusCode: 409, statusMessage: 'This nickname is already taken in the room' })
+  }
+
+  if (room.password) {
+    const ok = input.password ? await verifyPassword(input.password, room.password) : false
+    if (!ok) throw createError({ statusCode: 403, statusMessage: 'Wrong password' })
+  }
+
+  if (room.players.length >= 2) {
+    throw createError({ statusCode: 409, statusMessage: 'Room is full' })
+  }
+
+  const player: Player = {
+    id: input.playerId,
+    nickname: input.nickname,
+    ready: false,
+    connected: false,
+  }
+  room.players.push(player);
+  room.status = 'lobby';
+  return player;
 }
